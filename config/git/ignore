@@ -1,9 +1,10 @@
+*~
 ._*
-.agents/reviews
-.agents/tasks
 .DS_Store
 .idea
 .vscode
 node_modules
+bower_components
 npm-debug.log
-**/.claude/settings.local.json
+yarn-debug.log
+.env

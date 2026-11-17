@@ -22,7 +22,7 @@ Mainly targets macOS systems, but works on Ubuntu and Arch Linux as well.
 - [homebrew-cask](https://github.com/Homebrew/homebrew-cask) (packages: [Caskfile](./install/Caskfile))
 - [Node.js + npm LTS](https://nodejs.org/en/download/) (packages: [npmfile](./install/npmfile))
 - Latest Git, Bash, Python, GNU coreutils, curl, Ruby
-- Editors: VS Code and nano (`EDITOR`, `VISUAL` and Git `core.editor`)
+- Editors: Cursor and nano (`EDITOR`, `VISUAL`)
 
 ## Installation
 
@@ -38,7 +38,7 @@ The Xcode Command Line Tools includes `git` and `make` (not available on stock m
 1. Install this repo with `curl` available:
 
 ```bash
-bash -c "`curl -fsSL https://raw.githubusercontent.com/webpro/dotfiles/master/remote-install.sh`"
+bash -c "`curl -fsSL https://raw.githubusercontent.com/ivosabev/dotfiles/master/remote-install.sh`"
 ```
 
 This will clone or download this repo to `~/.dotfiles` (depending on the availability of `git`, `curl` or `wget`).
@@ -46,7 +46,7 @@ This will clone or download this repo to `~/.dotfiles` (depending on the availab
 1. Alternatively, clone manually into the desired location:
 
 ```bash
-git clone https://github.com/webpro/dotfiles.git ~/.dotfiles
+git clone https://github.com/ivosabev/dotfiles.git ~/.dotfiles
 ```
 
 2. Use the [Makefile](./Makefile) to install the [packages listed above](#packages-overview), and symlink
@@ -58,7 +58,7 @@ make
 ```
 
 Running `make` with the Makefile is idempotent. The installation process in the Makefile is tested on every push and every week in this
-[GitHub Action](https://github.com/webpro/dotfiles/actions). Please file an issue in this repo if there are errors.
+[GitHub Action](https://github.com/ivosabev/dotfiles/actions). Please file an issue in this repo if there are errors.
 
 ## Post-Installation
 
@@ -70,20 +70,27 @@ git config --global user.email "your@email.com"
 git config --global github.user "your-github-username"
 ```
 
-2. Authenticate [GitHub CLI](https://cli.github.com/manual/gh_auth_login):
+2. Commit signing uses your SSH key through `ssh-keygen`. `gpg.format` is `ssh` and `commit.gpgsign` is already on. Point Git at the public key and add that same key to `~/.ssh/allowed_signers`:
+
+```sh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+echo "$(git config --global user.email) namespaces=\"git\" $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_signers
+```
+
+3. Authenticate [GitHub CLI](https://cli.github.com/manual/gh_auth_login):
 
 ```sh
 gh auth login
 ```
 
-3. Set macOS [Dock items](./macos/dock.sh) and [system defaults](./macos/defaults.sh):
+4. Set macOS [Dock items](./macos/dock.sh) and [system defaults](./macos/defaults.sh):
 
 ```sh
 dot dock
 dot macos
 ```
 
-4. Populate this file with anything you need sourced in each shell:
+5. Populate this file with anything you need sourced in each shell:
 
 ```sh
 mkdir -p $DOTFILES_DIR/local
@@ -98,14 +105,13 @@ $ dot help
 Usage: dot <command>
 
 Commands:
-   clean            Clean up caches, logs, temporary files, and app leftovers
+   clean            Clean up caches (brew, cargo, gem, pip)
    dock             Apply macOS Dock settings
-   duti             Set default apps for file types (UTI)
-   edit             Open dotfiles in IDE (code) and Git GUI (fork)
+   edit             Open dotfiles in IDE ($VISUAL) and Git GUI ($VISUAL_GIT)
    help             This help message
-   macos            Apply macOS system defaults and optional system setup
+   macos            Apply macOS system defaults
    test             Run tests
-   update           Update packages and pkg managers (e.g. Homebrew, npm, gems)
+   update           Update packages and pkg managers (brew, casks, cargo, pip3, npm, gems, macOS)
 ```
 
 ## Customize

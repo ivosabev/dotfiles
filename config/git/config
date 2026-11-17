@@ -1,46 +1,47 @@
 [user]
-	name = Lars Kappert
-	email = lars@webpro.nl
+  name = Ivo Sabev
+  email = ivolution@gmail.com
+  signingkey = ~/.ssh/ivolution.pub
 
 [github]
-	user = webpro
+  user = ivosabev
 
 [core]
-	excludesfile = ~/.config/git/ignore
-	editor = git-editor
-	filemode = false
-	trustctime = false
-	autocrlf = input
-	untrackedCache = true
-	pager = delta
-	ignorecase = false
+  excludesfile = ~/.config/git/ignore
+  editor = s -n -w
+  filemode = false
+  trustctime = false
+  autocrlf = input
+  untrackedCache = true
+  pager = delta
+  ignorecase = false
 
 [credential]
-	helper = osxkeychain
+  helper = osxkeychain
 
 [pull]
-	rebase = true
+  rebase = true
 
 [rerere]
-	enabled = true
+  enabled = true
 
 [rebase]
-	autoStash = true
+  autoStash = true
 
 [init]
-	defaultBranch = main
+  defaultBranch = main
 
 [push]
-	default = simple
+  default = simple
 
 [fetch]
-	prune = true
+  prune = true
 
 [grep]
-	lineNumber = true
+  lineNumber = true
 
 [help]
-	autocorrect = 1
+  autocorrect = 1
 
 [alias]
 	amend = commit --amend --reuse-message=HEAD
@@ -80,30 +81,37 @@
 	renames = copies
 	indentHeuristic = true
 	colorMoved = default
-	tool = vscode
+	tool = cursor
 
 [difftool]
-	prompt = false
+  prompt = false
 
-[difftool "vscode"]
-	cmd = code --wait --diff $LOCAL $REMOTE
+[difftool "cursor"]
+	cmd = cursor --wait --diff $LOCAL $REMOTE
+
+[difftool "sourcetree"]
+	cmd = cursor --wait --diff $LOCAL $REMOTE
 	path =
 
 [merge]
 	conflictstyle = diff3
 	defaultToUpstream = true
-	tool = vscode
+	tool = cursor
 
 [mergetool]
-	prompt = false
+  prompt = false
 
-[mergetool "vscode"]
-	cmd = code --wait $MERGED
+[mergetool "cursor"]
+	cmd = cursor --wait $MERGED
+	trustExitCode = true
+
+[mergetool "sourcetree"]
+	cmd = cursor --wait $MERGED
 	trustExitCode = true
 
 [delta]
-	light = false
-	navigate = true
+  light = false
+  navigate = true
 
 [color]
 	ui = auto
@@ -117,8 +125,16 @@
 
 [advice]
 	detachedHead = false
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+
+[commit]
+	gpgsign = true
+
 [credential "https://github.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
-[include]
-	path = ~/.dotfiles/local/config/git/config

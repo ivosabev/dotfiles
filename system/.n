@@ -1,0 +1,27 @@
+export N_PREFIX="$HOME/.n"
+
+n_auto_switch() {
+  local dir="$PWD" file version current
+  while [[ -n "$dir" && "$dir" != "/" ]]; do
+    if [[ -f "$dir/.n-node-version" ]]; then
+      file="$dir/.n-node-version"
+      break
+    elif [[ -f "$dir/.node-version" ]]; then
+      file="$dir/.node-version"
+      break
+    elif [[ -f "$dir/.nvmrc" ]]; then
+      file="$dir/.nvmrc"
+      break
+    fi
+    dir="${dir%/*}"
+  done
+  [[ -n "${file:-}" ]] || return 0
+  IFS= read -r version <"$file" || return 0
+  version="${version//[[:space:]]/}"
+  version="${version#v}"
+  [[ -n "$version" ]] || return 0
+  current="$(node -v 2>/dev/null || true)"
+  current="${current#v}"
+  [[ "$current" == "$version" ]] && return 0
+  n --quiet "$version"
+}

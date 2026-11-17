@@ -8,22 +8,22 @@ sub_help () {
   echo "Usage: $BIN_NAME <command>"
   echo
   echo "Commands:"
-  echo "   clean            Clean up caches, logs, temporary files, and app leftovers"
+  echo "   clean            Clean up caches (brew, n)"
   echo "   dock             Apply macOS Dock settings"
   echo "   duti             Set default apps for file types (UTI)"
   echo "   edit             Open dotfiles in IDE ($VISUAL) and Git GUI ($VISUAL_GIT)"
   echo "   help             This help message"
-  echo "   macos            Apply macOS system defaults and optional system setup"
+  echo "   macos            Apply macOS system defaults"
   echo "   test             Run tests"
-  echo "   update           Update packages and pkg managers (e.g. Homebrew, npm, gems)"
+  echo "   update           Update packages and pkg managers (brew, casks, npm, macOS)"
 }
 
 sub_clean () {
   mole clean
+  echo "$ cargo cache --autoclean"
   cargo cache --autoclean
+  echo "$ gem cleanup"
   gem cleanup
-  fd -u --exclude /Library --exclude node_modules --exclude .git \
-    --glob '{.DS_Store,.AppleDouble,.AppleDesktop,.AppleDB}' "$HOME" -X rm -rfv
 }
 
 sub_dock () {
@@ -51,27 +51,24 @@ sub_macos () {
   for DEFAULTS_FILE in "${DOTFILES_DIR}"/macos/defaults*.sh; do
     echo "Applying ${DEFAULTS_FILE}" && . "${DEFAULTS_FILE}"
   done
-  removemacai off --yes
+  echo "Done. Some changes may require a logout/restart to take effect."
+}
+
+sub_dock () {
+  . "${DOTFILES_DIR}/macos/dock.sh" && echo "Dock reloaded."
 }
 
 case $COMMAND_NAME in
-  "--commands")
-    for COMMAND in $(compgen -A function sub_); do
-      printf '%s\n' "${COMMAND#sub_}"
-    done
-    ;;
   "" | "-h" | "--help")
     sub_help
     ;;
   *)
     shift
-    sub_${COMMAND_NAME} "$@"
-    EXIT_CODE=$?
-    if [ "$EXIT_CODE" = 127 ]; then
+    sub_${COMMAND_NAME} $@
+    if [ $? = 127 ]; then
       echo "'$COMMAND_NAME' is not a known command or has errors." >&2
       sub_help
       exit 1
     fi
-    exit "$EXIT_CODE"
     ;;
 esac

@@ -1,8 +1,8 @@
 #!/bin/sh
 
 dockutil --no-restart --remove all
-dockutil --no-restart --add "/System/Applications/Calendar.app"
-dockutil --no-restart --add "/System/Applications/Utilities/Terminal.app"
-dockutil --no-restart --add "/System/Applications/System Settings.app"
+
+dockutil --add '/Applications' --view grid --display folder --allhomes
+dockutil --add '~/Downloads' --view grid --display folder --allhomes
 
 killall Dock

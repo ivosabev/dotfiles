@@ -16,9 +16,9 @@ all: $(OS)
 
 macos: sudo core-macos packages-macos link duti bun
 
-ubuntu: core-ubuntu locale link
+ubuntu: core-ubuntu link
 
-arch: core-arch packages-arch locale link
+arch: core-arch packages-arch link
 
 core-macos: brew bash git npm
 
@@ -39,16 +39,6 @@ stow-arch: core-arch
 stow-macos: brew
 	is-executable stow || brew install stow
 
-locale-ubuntu: core-ubuntu
-	is-executable locale-gen || apt-get -y install locales
-
-locale-arch: core-arch
-
-locale: locale-$(OS)
-	sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
-	locale-gen
-	locale -a | grep -qiE '^en_US\.utf-?8$$'
-
 sudo:
 ifndef GITHUB_ACTION
 	sudo -v
@@ -60,17 +50,13 @@ link: stow-$(OS)
 		mv -v $(HOME)/$$FILE{,.bak}; fi; done
 	mkdir -p "$(XDG_CONFIG_HOME)"
 	stow -t "$(HOME)" runcom
-	stow -t "$(XDG_CONFIG_HOME)" --ignore='^_.*' config
-ifeq ($(OS),macos)
-	stow --no-folding -d "$(DOTFILES_DIR)/config" -t "$(HOME)/Library" _library
-endif
+	stow -t "$(XDG_CONFIG_HOME)" --ignore='^_.*' --ignore='^agents$$' config
+	stow --no-folding -d "$(DOTFILES_DIR)/config" -t "$(HOME)" agents
 
 unlink: stow-$(OS)
 	stow --delete -t "$(HOME)" runcom
-	stow --delete -t "$(XDG_CONFIG_HOME)" --ignore='^_.*' config
-ifeq ($(OS),macos)
-	stow --delete -d "$(DOTFILES_DIR)/config" -t "$(HOME)/Library" _library
-endif
+	stow --delete -t "$(XDG_CONFIG_HOME)" --ignore='^_.*' --ignore='^agents$$' config
+	stow --delete -d "$(DOTFILES_DIR)/config" -t "$(HOME)" agents
 	for FILE in $$(\ls -A runcom); do if [ -f $(HOME)/$$FILE.bak ]; then \
 		mv -v $(HOME)/$$FILE.bak $(HOME)/$${FILE%%.bak}; fi; done
 
@@ -98,7 +84,10 @@ git: brew
 npm: brew-packages
 	n install lts
 
-packages-macos: brew-packages cask-apps node-packages rust-packages
+java: brew-packages
+	curl -s "https://get.sdkman.io" | bash
+
+packages-macos: brew-packages cask-apps node-packages rust-packages java
 
 packages-arch: pacman-packages
 
@@ -111,9 +100,6 @@ brew-packages: brew
 cask-apps: brew
 	brew bundle --file=$(DOTFILES_DIR)/install/Caskfile || true
 
-vscode-extensions: cask-apps
-	for EXT in $$(cat install/Codefile); do code --install-extension $$EXT; done
-
 node-packages: npm
 	$(N_PREFIX)/bin/npm install --force --location global $(shell cat install/npmfile)
 
@@ -124,7 +110,7 @@ duti:
 	duti -v $(DOTFILES_DIR)/install/duti
 
 bun:
-	curl -fsSL https://bun.sh/install | PATH="$(HOME)/.bun/bin:$$PATH" bash
+  curl -fsSL https://bun.sh/install | bash
 
 test:
 	bats test
